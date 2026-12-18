@@ -1,0 +1,19 @@
+<resources>
+    <string name="table_size">Table size</string>
+    <string name="rows">Rows</string>
+    <string name="columns">Columns</string>
+    <string name="generate_table">Generate table</string>
+    <string name="dimension_range">%1$d–%2$d</string>
+    <string name="dimension_error">Enter a whole number from %1$d to %2$d.</string>
+    <string name="generating_table">Generating…</string>
+    <string name="table_request_error">Could not generate the table. Try again.</string>
+    <string name="table_dimensions">Table · %1$d × %2$d</string>
+    <string name="back">Back</string>
+    <string name="edit_cell">Edit cell</string>
+    <string name="highlight_cell">Highlight cell</string>
+    <string name="remove_cell_highlight">Remove cell highlight</string>
+    <string name="cell_text">Cell text</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="tablet_required">This app requires a tablet.</string>
+</resources>
