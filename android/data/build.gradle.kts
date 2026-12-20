@@ -18,15 +18,12 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    val retrofitVersion = "3.0.0"
-    val okHttpVersion = "4.12.0"
-
     implementation(libs.coroutines.core)
-    implementation("com.squareup.okhttp3:okhttp:$okHttpVersion")
-    implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")
-    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:$retrofitVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation(libs.okhttp.client)
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.converter.serialization)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(kotlin("test-junit"))
-    testImplementation("com.squareup.okhttp3:mockwebserver:$okHttpVersion")
+    testImplementation(libs.okhttp.mockwebserver)
 }
