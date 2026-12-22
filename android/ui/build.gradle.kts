@@ -22,11 +22,18 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    api(libs.immutable.collections)
-    implementation(project(":domain"))
+    api(project(":domain"))
+    implementation(libs.immutable.collections)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.coroutines.core)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material)
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.coroutines.test)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

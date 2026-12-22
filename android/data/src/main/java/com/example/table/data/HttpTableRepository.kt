@@ -1,10 +1,13 @@
 package com.example.table.data
 
+import com.example.table.domain.GeneratedTable
+import com.example.table.domain.TableGenerationException
+import com.example.table.domain.TableRepository
+import com.example.table.domain.TableSize
 import java.io.IOException
 import java.net.URL
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -16,10 +19,6 @@ import retrofit2.http.POST
 
 private const val HTTP_OK = 200
 private val TableJson = Json { ignoreUnknownKeys = true }
-
-fun interface TableRepository {
-    suspend fun generate(rows: Int, columns: Int): List<List<String>>
-}
 
 class HttpTableRepository(baseUrl: URL) : TableRepository {
     private val api = Retrofit.Builder()
@@ -36,24 +35,20 @@ class HttpTableRepository(baseUrl: URL) : TableRepository {
         .build()
         .create(TableApi::class.java)
 
-    override suspend fun generate(rows: Int, columns: Int): List<List<String>> {
-        val response = try {
-            api.generate(TableRequest(rows, columns))
-        } catch (error: SerializationException) {
-            throw IOException("Invalid table response", error)
+    override suspend fun generate(size: TableSize): GeneratedTable =
+        try {
+            val response = api.generate(TableRequest(size.rows, size.columns))
+            if (response.code() != HTTP_OK) {
+                response.errorBody()?.close()
+                throw IOException("Table request returned HTTP ${response.code()}")
+            }
+            val cells = response.body()?.cells ?: throw IOException("Missing table response")
+            GeneratedTable(size, cells)
+        } catch (error: IOException) {
+            throw TableGenerationException(error)
+        } catch (error: IllegalArgumentException) {
+            throw TableGenerationException(error)
         }
-
-        if (response.code() != HTTP_OK) {
-            response.errorBody()?.close()
-            throw IOException("Table request returned HTTP ${response.code()}")
-        }
-
-        val cells = response.body()?.cells ?: throw IOException("Missing table response")
-        if (cells.size != rows || cells.any { it.size != columns }) {
-            throw IOException("Unexpected table dimensions")
-        }
-        return cells
-    }
 }
 
 private interface TableApi {

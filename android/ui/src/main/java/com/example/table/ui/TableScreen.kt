@@ -45,10 +45,8 @@ private val CellSpacing = 1.dp
 
 private val HighlightedCellColor = Color(0xFF176345)
 
-data class CellPosition(val row: Int, val column: Int)
-
 @Composable
-fun TableScreen(
+internal fun TableScreen(
     cells: List<List<String>>,
     highlightedCells: Set<CellPosition>,
     onToggleCell: (CellPosition) -> Unit,

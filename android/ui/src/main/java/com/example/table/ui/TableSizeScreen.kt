@@ -30,15 +30,16 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.table.domain.TableSize
 import com.example.table.domain.ValidColumns
 import com.example.table.domain.ValidRows
 import com.example.table.domain.parseColumnCount
 import com.example.table.domain.parseRowCount
 
 @Composable
-fun TableSizeScreen(
+internal fun TableSizeScreen(
     uiState: TableUiState,
-    onGenerate: (rows: Int, columns: Int) -> Unit,
+    onGenerate: (TableSize) -> Unit,
 ) {
     var rows by rememberSaveable { mutableStateOf("") }
     var columns by rememberSaveable { mutableStateOf("") }
@@ -88,7 +89,7 @@ fun TableSizeScreen(
                     val requestedRows = rowCount ?: return@Button
                     val requestedColumns = columnCount ?: return@Button
                     focusManager.clearFocus()
-                    onGenerate(requestedRows, requestedColumns)
+                    onGenerate(TableSize(requestedRows, requestedColumns))
                 },
                 enabled = rowCount != null && columnCount != null && !isLoading,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

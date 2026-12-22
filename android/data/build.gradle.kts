@@ -18,6 +18,7 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
+    api(project(":domain"))
     implementation(libs.coroutines.core)
     implementation(libs.okhttp.client)
     implementation(libs.retrofit.core)

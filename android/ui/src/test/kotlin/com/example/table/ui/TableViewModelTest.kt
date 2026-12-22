@@ -1,9 +1,9 @@
-package com.example.table
+package com.example.table.ui
 
-import com.example.table.data.TableRepository
-import com.example.table.ui.CellPosition
-import com.example.table.ui.TableUiState
-import java.io.IOException
+import com.example.table.domain.GeneratedTable
+import com.example.table.domain.TableGenerationException
+import com.example.table.domain.TableRepository
+import com.example.table.domain.TableSize
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -20,7 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TableSizeViewModelTest {
+class TableViewModelTest {
     @BeforeTest
     fun setMainDispatcher() {
         Dispatchers.setMain(StandardTestDispatcher())
@@ -33,23 +33,24 @@ class TableSizeViewModelTest {
 
     @Test
     fun rapidSubmissionsSendOneRequestWhileLoading() = runTest {
-        val requests = mutableListOf<Pair<Int, Int>>()
-        val response = CompletableDeferred<List<List<String>>>()
-        val viewModel = TableSizeViewModel(
-            TableRepository { rows, columns ->
-                requests.add(rows to columns)
+        val size = TableSize(rows = 2, columns = 3)
+        val requests = mutableListOf<TableSize>()
+        val response = CompletableDeferred<GeneratedTable>()
+        val viewModel = TableViewModel(
+            TableRepository { requestedSize ->
+                requests.add(requestedSize)
                 response.await()
             },
         )
 
-        viewModel.generate(rows = 2, columns = 3)
-        viewModel.generate(rows = 2, columns = 3)
+        viewModel.generate(size)
+        viewModel.generate(size)
         assertEquals(TableUiState.Loading, viewModel.uiState.value)
         runCurrent()
-        assertEquals(listOf(2 to 3), requests)
+        assertEquals(listOf(size), requests)
 
         val cells = listOf(listOf("Apple", "Pear", "Fig"), listOf("Kiwi", "Fig", "Lime"))
-        response.complete(cells)
+        response.complete(GeneratedTable(size, cells))
         runCurrent()
         assertEquals(cells, assertIs<TableUiState.Ready>(viewModel.uiState.value).cells)
     }
@@ -58,18 +59,18 @@ class TableSizeViewModelTest {
     fun generationCanBeRetriedAfterNetworkFailure() = runTest {
         var attempts = 0
         val cells = listOf(listOf("Apple"))
-        val viewModel = TableSizeViewModel(
-            TableRepository { _, _ ->
-                if (++attempts == 1) throw IOException("Server unavailable")
-                cells
+        val viewModel = TableViewModel(
+            TableRepository { size ->
+                if (++attempts == 1) throw TableGenerationException()
+                GeneratedTable(size, cells)
             },
         )
 
-        viewModel.generate(rows = 1, columns = 1)
+        viewModel.generate(TableSize(rows = 1, columns = 1))
         runCurrent()
         assertEquals(TableUiState.Failed, viewModel.uiState.value)
 
-        viewModel.generate(rows = 1, columns = 1)
+        viewModel.generate(TableSize(rows = 1, columns = 1))
         runCurrent()
         assertEquals(cells, assertIs<TableUiState.Ready>(viewModel.uiState.value).cells)
         assertEquals(2, attempts)
@@ -79,15 +80,15 @@ class TableSizeViewModelTest {
     fun editKeepsHighlightAndDoesNotCarryOverToTheNextTable() = runTest {
         var requests = 0
         val cells = listOf(listOf("Pear", "Pear"))
-        val viewModel = TableSizeViewModel(
-            TableRepository { _, _ ->
+        val viewModel = TableViewModel(
+            TableRepository { size ->
                 requests++
-                cells
+                GeneratedTable(size, cells)
             },
         )
         val position = CellPosition(row = 0, column = 1)
 
-        viewModel.generate(rows = 1, columns = 2)
+        viewModel.generate(TableSize(rows = 1, columns = 2))
         runCurrent()
         viewModel.toggleCell(position)
         viewModel.startEditing(position)
@@ -107,7 +108,7 @@ class TableSizeViewModelTest {
 
         viewModel.closeTable()
         assertEquals(TableUiState.Idle, viewModel.uiState.value)
-        viewModel.generate(rows = 1, columns = 2)
+        viewModel.generate(TableSize(rows = 1, columns = 2))
         runCurrent()
         val nextTable = assertIs<TableUiState.Ready>(viewModel.uiState.value)
         assertEquals(cells, nextTable.cells)

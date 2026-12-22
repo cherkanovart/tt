@@ -1,6 +1,7 @@
 package com.example.table.data
 
-import java.io.IOException
+import com.example.table.domain.TableGenerationException
+import com.example.table.domain.TableSize
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.mockwebserver.MockResponse
@@ -19,11 +20,11 @@ class TableRepositoryTest {
             server.start()
             val repository = HttpTableRepository(server.url("/").toUrl())
 
-            val cells = repository.generate(2, 3)
+            val table = repository.generate(TableSize(rows = 2, columns = 3))
 
             assertEquals(
                 listOf(listOf("Apple", "Pear", "Fig"), listOf("Kiwi", "Fig", "Lime")),
-                cells,
+                table.cells,
             )
             val request = server.takeRequest()
             assertEquals("POST", request.method)
@@ -48,7 +49,7 @@ class TableRepositoryTest {
                 """{"cells":[not json]}""",
             )) {
                 server.enqueue(MockResponse().setBody(body))
-                assertFailsWith<IOException>(body) { repository.generate(2, 3) }
+                assertFailsWith<TableGenerationException>(body) { repository.generate(TableSize(rows = 2, columns = 3)) }
             }
         }
     }
@@ -64,8 +65,8 @@ class TableRepositoryTest {
             )
             server.enqueue(MockResponse().setBody("""{"cells":[["Apple"]]}"""))
 
-            assertFailsWith<IOException> { repository.generate(1, 1) }
-            assertFailsWith<IOException> { repository.generate(1, 1) }
+            assertFailsWith<TableGenerationException> { repository.generate(TableSize(rows = 1, columns = 1)) }
+            assertFailsWith<TableGenerationException> { repository.generate(TableSize(rows = 1, columns = 1)) }
             assertEquals(2, server.requestCount)
         }
     }

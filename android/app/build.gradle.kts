@@ -29,14 +29,6 @@ dependencies {
     implementation(project(":ui"))
     implementation(project(":data"))
     implementation(libs.lifecycle.viewmodel)
-    implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.coroutines.core)
-    implementation(libs.compose.runtime)
     implementation(libs.activity.compose)
     implementation(platform(libs.compose.bom))
-    implementation(libs.compose.layout)
-    implementation(libs.compose.ui)
-
-    testImplementation(kotlin("test-junit"))
-    testImplementation(libs.coroutines.test)
 }

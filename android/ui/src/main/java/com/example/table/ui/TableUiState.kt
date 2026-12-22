@@ -4,7 +4,7 @@ import java.util.UUID
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentHashSetOf
 
-sealed interface TableUiState {
+internal sealed interface TableUiState {
     data object Idle : TableUiState
     data object Loading : TableUiState
     data object Failed : TableUiState
@@ -15,3 +15,5 @@ sealed interface TableUiState {
         val sessionId: String = UUID.randomUUID().toString(),
     ) : TableUiState
 }
+
+internal data class CellPosition(val row: Int, val column: Int)
